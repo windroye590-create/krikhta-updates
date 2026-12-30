@@ -1,0 +1,24 @@
+name: Publish signed Krikhta APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify APK and publish a stable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get_file() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/release/$1?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw+json" > "$1"
+          }
+          get_file Krikhta-05.apk
+          get_file notes.md
+          echo "cdf83e00a25902ac8bb1cfe5a2ba66fa8253e111592d53e6c294d535bce6b139  Krikhta-05.apk" | sha256sum --check
+          gh release create v0.5 Krikhta-05.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title 'Крихта 0.5 • 1000 планет' --notes-file notes.md
