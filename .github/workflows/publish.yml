@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['release/Krikhta-25.apk']
+    paths: ['release/Krikhta-251.apk']
 permissions:
   contents: write
 concurrency:
@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      APK: Krikhta-25.apk
-      TAG: v2.5
-      DIGEST: 7c3cc7a4c57700f04b087abba3e5b7bf6d9def7b4cff8526a0590210a37682ef
+      APK: Krikhta-251.apk
+      TAG: v2.5.1
+      DIGEST: 2e28123cb94cae789239a377eb822b574508a5aff441b25ba081e10f5a943001
     steps:
       - name: Retrieve signed files from this commit
         shell: bash
@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release="repos/$GITHUB_REPOSITORY/releases/507250302"
+          release="repos/$GITHUB_REPOSITORY/releases/507260966"
           gh api "$release" > release.json
           jq -e --arg tag "$TAG" '.tag_name==$tag and .prerelease==false' release.json
           if jq -e '.draft and (.assets|length)==0' release.json; then
