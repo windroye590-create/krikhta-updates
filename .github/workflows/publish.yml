@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['release/Krikhta-24.apk']
+    paths: ['release/Krikhta-25.apk']
 permissions:
   contents: write
 concurrency:
@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      APK: Krikhta-24.apk
-      TAG: v2.4
-      DIGEST: db86e5a47d7ccde77c63b41d7cd3625946ab5f19fe7a83cbef2969530b28a498
+      APK: Krikhta-25.apk
+      TAG: v2.5
+      DIGEST: 7c3cc7a4c57700f04b087abba3e5b7bf6d9def7b4cff8526a0590210a37682ef
     steps:
       - name: Retrieve signed files from this commit
         shell: bash
@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release="repos/$GITHUB_REPOSITORY/releases/506774346"
+          release="repos/$GITHUB_REPOSITORY/releases/507250302"
           gh api "$release" > release.json
           jq -e --arg tag "$TAG" '.tag_name==$tag and .prerelease==false' release.json
           if jq -e '.draft and (.assets|length)==0' release.json; then
@@ -42,7 +42,7 @@ jobs:
           fi
           gh api "$release" > release.json
           jq -e --arg name "$APK" --arg digest "sha256:$DIGEST" '
-            (.assets|length)==1 and .assets[0].name==$name and .assets[0].size==7099105 and
+            (.assets|length)==1 and .assets[0].name==$name and .assets[0].size==7107297 and
             .assets[0].state=="uploaded" and .assets[0].digest==$digest' release.json
           if jq -e '.draft' release.json; then
             gh api --method PATCH "$release" -F draft=false -f make_latest=true -f target_commitish="$GITHUB_SHA" --jq .html_url
@@ -56,7 +56,7 @@ jobs:
             if curl -fsS --max-time 10 -H 'Accept: application/vnd.github+json' -A Krikhta-Android \
               "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json &&
               jq -e --arg tag "$TAG" --arg url "$url" --arg name "$APK" \
-                '.tag_name==$tag and .draft==false and .prerelease==false and any(.assets[]; .name==$name and .browser_download_url==$url and .size==7099105)' latest.json; then
+                '.tag_name==$tag and .draft==false and .prerelease==false and any(.assets[]; .name==$name and .browser_download_url==$url and .size==7107297)' latest.json; then
               curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 --retry-all-errors --max-time 30 "$url" -o public.apk
               echo "$DIGEST  public.apk" | sha256sum --check
               echo "Verified [$TAG]($url) via the public latest release API." >> "$GITHUB_STEP_SUMMARY"
